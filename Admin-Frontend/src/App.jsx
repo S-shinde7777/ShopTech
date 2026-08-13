@@ -43,26 +43,25 @@ import Users from './component/User'
 import AdminLogin from './component/AdminLogin'
 import NotFound from './component/NotFound'
 
-// Ek chhota component banate hain jo location check karega
 const Layout = () => {
   const location = useLocation();
-  
-  // Agar current path '/login' hai, toh Sidebar show nahi hoga
   const isLoginPage = location.pathname === '/login';
 
   return (
-    <div className="flex">
+    <div className="min-h-screen bg-[var(--st-bg)] text-slate-900">
       {!isLoginPage && <Sidebar />}
-      <main className={`flex-1 min-h-screen bg-gray-50 ${!isLoginPage ? 'sm:ml-64' : ''}`}>
-        <Routes>
-          <Route path='/' element={<Dashboard />} />
-          <Route path='/Category' element={<Category />} />
-          <Route path='/Product' element={<Product />} />
-          <Route path='/Banner' element={<Banner />} />
-          <Route path='/Users' element={<Users />} />
-          <Route path='/login' element={<AdminLogin />} />
-          <Route path='*' element={<NotFound/>} />
-        </Routes>
+      <main className={`min-h-screen transition-all duration-200 ${!isLoginPage ? 'sm:ml-64' : ''}`}>
+        <div className="min-h-screen bg-[var(--st-bg)]">
+          <Routes>
+            <Route path='/' element={<Dashboard />} />
+            <Route path='/Category' element={<Category />} />
+            <Route path='/Product' element={<Product />} />
+            <Route path='/Banner' element={<Banner />} />
+            <Route path='/Users' element={<Users />} />
+            <Route path='/login' element={<AdminLogin />} />
+            <Route path='*' element={<NotFound />} />
+          </Routes>
+        </div>
       </main>
     </div>
   );
