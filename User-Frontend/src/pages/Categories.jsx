@@ -1,151 +1,373 @@
-
-import React from "react";
-import {
-  FiArrowUpRight,
-  FiShoppingBag,
-  FiWatch,
-  FiSmartphone,
-  FiHeadphones,
-} from "react-icons/fi";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  Search,
+  Sparkles,
+} from "lucide-react";
 
-const categories = [
-  {
-    title: "Men's Fashion",
-    items: "250+ Products",
-    image:
-      "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800",
-  },
-  {
-    title: "Women's Fashion",
-    items: "320+ Products",
-    image:
-      "https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=800",
-  },
-  {
-    title: "Shoes",
-    items: "180+ Products",
-    image:
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800",
-  },
-  {
-    title: "Accessories",
-    items: "140+ Products",
-    image:
-      "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?w=800",
-  },
-];
-
-const smallCategories = [
-  {
-    name: "Bags",
-    icon: <FiShoppingBag size={30} />,
-  },
-  {
-    name: "Watches",
-    icon: <FiWatch size={30} />,
-  },
-  {
-    name: "Electronics",
-    icon: <FiSmartphone size={30} />,
-  },
-  {
-    name: "Headphones",
-    icon: <FiHeadphones size={30} />,
-  },
-];
+import categories from "../data/categories";
+import products from "../data/products";
+import SectionHeader from "../component/common/SectionHeader";
 
 const Categories = () => {
+  const [search, setSearch] = useState("");
+
+  /* =========================================================
+     CATEGORY DATA WITH REAL MOCK PRODUCT COUNTS
+  ========================================================= */
+
+  const enrichedCategories = useMemo(() => {
+    return categories.map((category) => {
+      const categoryProducts = products.filter(
+        (product) =>
+          product.CategoriesId === category.id
+      );
+
+      const productCount =
+        categoryProducts.length > 0
+          ? categoryProducts.length
+          : category.productCount;
+
+      const featuredProduct =
+        categoryProducts[0];
+
+      return {
+        ...category,
+        productCount,
+        featuredProduct,
+      };
+    });
+  }, []);
+
+  /* =========================================================
+     SEARCH
+  ========================================================= */
+
+  const filteredCategories = useMemo(() => {
+    const normalizedSearch =
+      search.trim().toLowerCase();
+
+    if (!normalizedSearch) {
+      return enrichedCategories;
+    }
+
+    return enrichedCategories.filter(
+      (category) => {
+        const searchableText = [
+          category.name,
+          category.description,
+        ]
+          .join(" ")
+          .toLowerCase();
+
+        return searchableText.includes(
+          normalizedSearch
+        );
+      }
+    );
+  }, [search, enrichedCategories]);
+
+  const featuredCategories =
+    filteredCategories.slice(0, 3);
+
   return (
-    <section className="py-20 bg-slate-50">
+    <div className="overflow-hidden">
+      {/* =====================================================
+          HERO / INTRO
+      ===================================================== */}
 
-      <div className="max-w-7xl mx-auto px-6">
+      <section className="st-container pt-6 sm:pt-9 lg:pt-12">
+        <div className="relative overflow-hidden rounded-[28px] bg-slate-950 px-5 py-9 shadow-2xl shadow-slate-900/10 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
+          {/* Glow */}
 
-        {/* Heading */}
+          <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-indigo-600/20 blur-3xl" />
 
-        <div className="text-center mb-14">
+          <div className="pointer-events-none absolute -bottom-32 left-1/3 h-64 w-64 rounded-full bg-violet-600/15 blur-3xl" />
 
-          <span className="text-indigo-600 font-semibold uppercase tracking-widest">
-            Categories
-          </span>
-
-          <h2 className="text-4xl font-bold mt-3 text-gray-900">
-            Shop By Category
-          </h2>
-
-          <p className="text-gray-500 mt-4 max-w-2xl mx-auto">
-            Explore our hand-picked collections designed to match every style,
-            occasion and lifestyle.
-          </p>
-
-        </div>
-
-        {/* Large Cards */}
-
-        <div className="grid lg:grid-cols-2 gap-8">
-
-          {categories.map((item, index) => (
-            <div
-              key={index}
-              className="group relative rounded-3xl overflow-hidden h-[320px] cursor-pointer"
-            >
-              <img
-                src={item.image}
-                alt={item.title}
-                className="w-full h-full object-cover group-hover:scale-110 duration-700"
+          <div className="relative">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-white/75 backdrop-blur">
+              <Sparkles
+                size={11}
+                className="text-indigo-300"
               />
 
-              <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/20 to-transparent"></div>
-
-              <div className="absolute bottom-8 left-8">
-
-                <p className="text-gray-200 text-sm">
-                  {item.items}
-                </p>
-
-                <h3 className="text-3xl font-bold text-white mt-2">
-                  {item.title}
-                </h3>
-<Link to='/shop'>
-                <button className="mt-5 flex items-center gap-2 bg-white text-black px-5 py-3 rounded-xl font-semibold hover:bg-indigo-600 hover:text-white duration-300">
-                  Shop Now
-                  <FiArrowUpRight />
-                </button>
-</Link>
-
-              </div>
-
+              Explore ShopTech
             </div>
-          ))}
 
+            <h1 className="mt-5 max-w-3xl font-display text-4xl font-bold leading-[0.98] tracking-[-0.055em] text-white sm:text-5xl lg:text-6xl">
+              Find your world.
+              <br />
+              <span className="text-indigo-300">
+                Start with a category.
+              </span>
+            </h1>
+
+            <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-400 sm:text-base">
+              Explore curated collections across technology, gaming,
+              fashion, home and everything in between.
+            </p>
+
+            {/* Search */}
+
+            <div className="relative mt-7 max-w-xl">
+              <Search
+                size={18}
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
+              />
+
+              <input
+                type="text"
+                value={search}
+                onChange={(event) =>
+                  setSearch(event.target.value)
+                }
+                placeholder="Search categories..."
+                className="h-12 w-full rounded-xl border border-white/10 bg-white/10 pl-11 pr-4 text-sm font-medium text-white outline-none placeholder:text-slate-500 backdrop-blur focus:border-indigo-300/40 focus:bg-white/15"
+              />
+            </div>
+          </div>
         </div>
+      </section>
 
-        {/* Small Categories */}
+      {/* =====================================================
+          FEATURED CATEGORY CARDS
+      ===================================================== */}
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-14">
+      <section className="st-container st-section">
+        <SectionHeader
+          eyebrow="Start exploring"
+          title="Popular categories"
+          description="Jump into the categories shoppers are exploring most."
+        />
 
-          {smallCategories.map((item, index) => (
-            <div
-              key={index}
-              className="bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl hover:-translate-y-2 duration-300 cursor-pointer text-center"
+        {filteredCategories.length === 0 ? (
+          <div className="rounded-[26px] border border-slate-200 bg-white px-5 py-16 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#eeedff] text-[#635BFF]">
+              <Search size={22} />
+            </div>
+
+            <h2 className="mt-5 font-display text-xl font-bold text-slate-950">
+              No category found
+            </h2>
+
+            <p className="mt-2 text-sm text-slate-400">
+              Try searching for electronics, fashion, gaming or home.
+            </p>
+
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              className="mt-5 st-btn-primary"
             >
+              Show all categories
+            </button>
+          </div>
+        ) : (
+          <>
+            {/* =================================================
+                FEATURED DESKTOP
+            ================================================= */}
 
-              <div className="w-16 h-16 rounded-full bg-indigo-100 text-indigo-600 flex justify-center items-center mx-auto">
-                {item.icon}
+            <div className="hidden gap-4 lg:grid lg:grid-cols-[1.25fr_0.75fr]">
+              {featuredCategories[0] && (
+                <CategoryFeatureCard
+                  category={featuredCategories[0]}
+                  large
+                />
+              )}
+
+              <div className="grid gap-4">
+                {featuredCategories
+                  .slice(1, 3)
+                  .map((category) => (
+                    <CategoryFeatureCard
+                      key={category.id}
+                      category={category}
+                    />
+                  ))}
               </div>
-
-              <h4 className="mt-5 text-lg font-semibold">
-                {item.name}
-              </h4>
-
             </div>
-          ))}
 
+            {/* =================================================
+                MOBILE / TABLET FEATURED
+            ================================================= */}
+
+            <div className="grid grid-cols-2 gap-3 lg:hidden">
+              {featuredCategories.map(
+                (category) => (
+                  <CategoryFeatureCard
+                    key={category.id}
+                    category={category}
+                    mobile
+                  />
+                )
+              )}
+            </div>
+          </>
+        )}
+      </section>
+
+      {/* =====================================================
+          ALL CATEGORIES
+      ===================================================== */}
+
+      {filteredCategories.length > 0 && (
+        <section className="st-container pb-20">
+          <SectionHeader
+            eyebrow="All collections"
+            title="Everything in one place"
+            description="Browse the full ShopTech catalog by category."
+          />
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5">
+            {filteredCategories.map(
+              (category) => {
+                const Icon = category.icon;
+
+                return (
+                  <Link
+                    key={category.id}
+                    to={`/shop?category=${category.id}`}
+                    className="group relative overflow-hidden rounded-[22px] border border-slate-200 bg-white p-4 shadow-[0_2px_12px_rgba(16,24,40,0.04)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_35px_rgba(16,24,40,0.08)] sm:p-5"
+                  >
+                    {/* Background tint */}
+
+                    <div
+                      className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${category.gradient} opacity-70`}
+                    />
+
+                    <div className="relative">
+                      <div
+                        className={`flex h-12 w-12 items-center justify-center rounded-2xl ${category.iconBg} ${category.iconColor} transition-transform duration-300 group-hover:scale-110`}
+                      >
+                        <Icon
+                          size={22}
+                          strokeWidth={2}
+                        />
+                      </div>
+
+                      <h3 className="mt-6 font-display text-sm font-bold tracking-[-0.02em] text-slate-950 sm:text-base">
+                        {category.name}
+                      </h3>
+
+                      <p className="mt-1.5 line-clamp-2 text-[10px] leading-5 text-slate-400 sm:text-xs">
+                        {category.description}
+                      </p>
+
+                      <div className="mt-4 flex items-center justify-between">
+                        <span className="text-[9px] font-bold text-slate-400 sm:text-[10px]">
+                          {category.productCount} products
+                        </span>
+
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-50 text-slate-300 transition group-hover:bg-[#eeedff] group-hover:text-[#635BFF]">
+                          <ArrowRight size={13} />
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              }
+            )}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+};
+
+/* =========================================================
+   FEATURED CATEGORY CARD
+========================================================= */
+
+const CategoryFeatureCard = ({
+  category,
+  large = false,
+  mobile = false,
+}) => {
+  const Icon = category.icon;
+
+  const product = category.featuredProduct;
+
+  return (
+    <Link
+      to={`/shop?category=${category.id}`}
+      className={`group relative overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-[0_3px_15px_rgba(16,24,40,0.05)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(16,24,40,0.10)] ${
+        large
+          ? "min-h-[370px]"
+          : "min-h-[178px]"
+      } ${
+        mobile ? "min-h-[215px]" : ""
+      }`}
+    >
+      {/* ===================================================
+          PRODUCT IMAGE
+      =================================================== */}
+
+      {product?.productImage && (
+        <img
+          src={product.productImage}
+          alt=""
+          className={`absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105 ${
+            large
+              ? "opacity-45"
+              : "opacity-20"
+          }`}
+        />
+      )}
+
+      {/* Overlay */}
+
+      <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-950/80 to-slate-950/25" />
+
+      {/* ===================================================
+          CONTENT
+      =================================================== */}
+
+      <div className="relative z-10 flex h-full flex-col justify-between p-5 sm:p-7">
+        <div className="flex items-start justify-between gap-3">
+          <div
+            className={`flex h-12 w-12 items-center justify-center rounded-2xl ${category.iconBg} ${category.iconColor}`}
+          >
+            <Icon size={22} />
+          </div>
+
+          <div className="rounded-full border border-white/10 bg-white/10 px-2.5 py-1 text-[9px] font-bold text-white/80 backdrop-blur">
+            {category.productCount} products
+          </div>
         </div>
 
-      </div>
+        <div className="mt-auto max-w-md">
+          <h3
+            className={`font-display font-bold leading-[1] tracking-[-0.04em] text-white ${
+              large
+                ? "text-3xl sm:text-4xl"
+                : "text-xl sm:text-2xl"
+            }`}
+          >
+            {category.name}
+          </h3>
 
-    </section>
+          <p
+            className={`mt-2 leading-6 text-slate-300 ${
+              large
+                ? "max-w-md text-sm"
+                : "text-[10px] sm:text-xs"
+            }`}
+          >
+            {category.description}
+          </p>
+
+          <div className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-white">
+            Explore category
+
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 transition group-hover:translate-x-1 group-hover:bg-white/20">
+              <ArrowRight size={14} />
+            </span>
+          </div>
+        </div>
+      </div>
+    </Link>
   );
 };
 
