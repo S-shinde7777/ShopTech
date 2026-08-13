@@ -51,24 +51,15 @@ const Navbar = () => {
 
   useEffect(() => {
     const handleOutsideClick = (event) => {
-      if (
-        profileRef.current &&
-        !profileRef.current.contains(event.target)
-      ) {
+      if (profileRef.current && !profileRef.current.contains(event.target)) {
         setProfileOpen(false);
       }
     };
 
-    document.addEventListener(
-      "mousedown",
-      handleOutsideClick
-    );
+    document.addEventListener("mousedown", handleOutsideClick);
 
     return () => {
-      document.removeEventListener(
-        "mousedown",
-        handleOutsideClick
-      );
+      document.removeEventListener("mousedown", handleOutsideClick);
     };
   }, []);
 
@@ -77,9 +68,7 @@ const Navbar = () => {
   ========================================================= */
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen
-      ? "hidden"
-      : "";
+    document.body.style.overflow = menuOpen ? "hidden" : "";
 
     return () => {
       document.body.style.overflow = "";
@@ -97,11 +86,7 @@ const Navbar = () => {
 
     if (!trimmedSearch) return;
 
-    navigate(
-      `/shop?search=${encodeURIComponent(
-        trimmedSearch
-      )}`
-    );
+    navigate(`/shop?search=${encodeURIComponent(trimmedSearch)}`);
 
     setSearch("");
     setSearchOpen(false);
@@ -157,21 +142,15 @@ const Navbar = () => {
               className="group flex shrink-0 items-center gap-2.5"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-[14px] bg-slate-950 text-white shadow-lg shadow-slate-900/10 transition-transform duration-200 group-hover:-rotate-3">
-                <ShoppingBag
-                  size={20}
-                  strokeWidth={2.5}
-                />
+                <ShoppingBag size={20} strokeWidth={2.5} />
               </div>
 
-              <div className="hidden sm:block">
-                <div className="font-display text-[20px] font-bold tracking-[-0.04em] text-slate-950">
-                  Shop
-                  <span className="text-[#635BFF]">
-                    Tech
-                  </span>
+              <div className="block">
+                <div className="font-display text-[18px] font-bold tracking-[-0.04em] text-slate-950 sm:text-[20px]">
+                  Shop<span className="text-[#635BFF]">Tech</span>
                 </div>
 
-                <div className="text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                <div className="hidden text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-400 sm:block">
                   Shop smarter
                 </div>
               </div>
@@ -219,9 +198,7 @@ const Navbar = () => {
               <input
                 type="text"
                 value={search}
-                onChange={(event) =>
-                  setSearch(event.target.value)
-                }
+                onChange={(event) => setSearch(event.target.value)}
                 onFocus={() => setSearchOpen(true)}
                 placeholder="Search products, brands..."
                 className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/80 pl-11 pr-16 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#635BFF]/40 focus:bg-white focus:ring-4 focus:ring-[#635BFF]/10"
@@ -238,41 +215,30 @@ const Navbar = () => {
                   </div>
 
                   <div className="space-y-1">
-                    {[
-                      "Headphones",
-                      "Gaming",
-                      "Smart watches",
-                      "Sneakers",
-                    ].map((item) => (
-                      <button
-                        key={item}
-                        type="button"
-                        onClick={() => {
-                          setSearch(item);
-                          setSearchOpen(false);
+                    {["Headphones", "Gaming", "Smart watches", "Sneakers"].map(
+                      (item) => (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => {
+                            setSearch(item);
+                            setSearchOpen(false);
 
-                          navigate(
-                            `/shop?search=${encodeURIComponent(
-                              item
-                            )}`
-                          );
-                        }}
-                        className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-950"
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <Search
-                            size={14}
-                            className="text-slate-400"
-                          />
-                          {item}
-                        </span>
+                            navigate(
+                              `/shop?search=${encodeURIComponent(item)}`,
+                            );
+                          }}
+                          className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-950"
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <Search size={14} className="text-slate-400" />
+                            {item}
+                          </span>
 
-                        <ArrowRight
-                          size={14}
-                          className="text-slate-300"
-                        />
-                      </button>
-                    ))}
+                          <ArrowRight size={14} className="text-slate-300" />
+                        </button>
+                      ),
+                    )}
                   </div>
                 </div>
               )}
@@ -287,9 +253,7 @@ const Navbar = () => {
 
               <button
                 type="button"
-                onClick={() =>
-                  setSearchOpen((prev) => !prev)
-                }
+                onClick={() => setSearchOpen((prev) => !prev)}
                 className="st-icon-btn lg:hidden"
                 aria-label="Search"
               >
@@ -311,9 +275,7 @@ const Navbar = () => {
 
                 {wishlistCount > 0 && (
                   <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white ring-2 ring-white">
-                    {wishlistCount > 99
-                      ? "99+"
-                      : wishlistCount}
+                    {wishlistCount > 99 ? "99+" : wishlistCount}
                   </span>
                 )}
               </Link>
@@ -333,26 +295,17 @@ const Navbar = () => {
 
                 {cartCount > 0 && (
                   <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#635BFF] px-1 text-[9px] font-bold text-white ring-2 ring-white">
-                    {cartCount > 99
-                      ? "99+"
-                      : cartCount}
+                    {cartCount > 99 ? "99+" : cartCount}
                   </span>
                 )}
               </Link>
 
               {/* Profile */}
 
-              <div
-                ref={profileRef}
-                className="relative hidden sm:block"
-              >
+              <div ref={profileRef} className="relative hidden sm:block">
                 <button
                   type="button"
-                  onClick={() =>
-                    setProfileOpen(
-                      (prev) => !prev
-                    )
-                  }
+                  onClick={() => setProfileOpen((prev) => !prev)}
                   className="st-icon-btn"
                   aria-label="Account"
                 >
@@ -384,9 +337,7 @@ const Navbar = () => {
                         <div className="p-2">
                           <Link
                             to="/profile"
-                            onClick={
-                              handleNavClick
-                            }
+                            onClick={handleNavClick}
                             className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
                           >
                             <User size={17} />
@@ -395,9 +346,7 @@ const Navbar = () => {
 
                           <Link
                             to="/orders"
-                            onClick={
-                              handleNavClick
-                            }
+                            onClick={handleNavClick}
                             className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
                           >
                             <Package size={17} />
@@ -406,9 +355,7 @@ const Navbar = () => {
 
                           <Link
                             to="/profile"
-                            onClick={
-                              handleNavClick
-                            }
+                            onClick={handleNavClick}
                             className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
                           >
                             <Settings size={17} />
@@ -417,11 +364,7 @@ const Navbar = () => {
 
                           <button
                             type="button"
-                            onClick={() =>
-                              setProfileOpen(
-                                false
-                              )
-                            }
+                            onClick={() => setProfileOpen(false)}
                             className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-rose-600 hover:bg-rose-50"
                           >
                             <LogOut size={17} />
@@ -445,9 +388,7 @@ const Navbar = () => {
                         <div className="grid grid-cols-2 gap-2 border-t border-slate-100 p-3">
                           <Link
                             to="/login"
-                            onClick={
-                              handleNavClick
-                            }
+                            onClick={handleNavClick}
                             className="flex min-h-10 items-center justify-center rounded-xl bg-slate-950 px-3 text-sm font-bold text-white transition hover:bg-slate-800"
                           >
                             Login
@@ -455,9 +396,7 @@ const Navbar = () => {
 
                           <Link
                             to="/register"
-                            onClick={
-                              handleNavClick
-                            }
+                            onClick={handleNavClick}
                             className="flex min-h-10 items-center justify-center rounded-xl border border-slate-200 px-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
                           >
                             Register
@@ -473,19 +412,11 @@ const Navbar = () => {
 
               <button
                 type="button"
-                onClick={() =>
-                  setMenuOpen(
-                    (prev) => !prev
-                  )
-                }
+                onClick={() => setMenuOpen((prev) => !prev)}
                 className="st-icon-btn lg:hidden"
                 aria-label="Menu"
               >
-                {menuOpen ? (
-                  <X size={20} />
-                ) : (
-                  <Menu size={20} />
-                )}
+                {menuOpen ? <X size={20} /> : <Menu size={20} />}
               </button>
             </div>
           </div>
@@ -496,10 +427,7 @@ const Navbar = () => {
 
           {searchOpen && (
             <div className="border-t border-slate-100 py-3 lg:hidden">
-              <form
-                onSubmit={handleSearch}
-                className="relative"
-              >
+              <form onSubmit={handleSearch} className="relative">
                 <Search
                   size={18}
                   className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
@@ -509,11 +437,7 @@ const Navbar = () => {
                   autoFocus
                   type="text"
                   value={search}
-                  onChange={(event) =>
-                    setSearch(
-                      event.target.value
-                    )
-                  }
+                  onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search products..."
                   className="st-input pl-11 pr-4"
                 />
@@ -531,9 +455,7 @@ const Navbar = () => {
         <div className="fixed inset-0 z-40 lg:hidden">
           <div
             className="absolute inset-0 bg-slate-950/30 backdrop-blur-sm"
-            onClick={() =>
-              setMenuOpen(false)
-            }
+            onClick={() => setMenuOpen(false)}
           />
 
           <div className="absolute left-0 right-0 top-[69px] max-h-[calc(100vh-69px)] overflow-y-auto border-b border-slate-200 bg-white">
@@ -550,9 +472,7 @@ const Navbar = () => {
                     <NavLink
                       key={link.path}
                       to={link.path}
-                      onClick={
-                        handleNavClick
-                      }
+                      onClick={handleNavClick}
                       className={({ isActive }) =>
                         `flex min-h-12 items-center justify-between rounded-xl px-4 text-sm font-semibold transition ${
                           isActive
@@ -583,15 +503,10 @@ const Navbar = () => {
               <div className="mb-6 grid grid-cols-2 gap-3">
                 <Link
                   to="/wishlist"
-                  onClick={
-                    handleNavClick
-                  }
+                  onClick={handleNavClick}
                   className="flex min-h-[76px] flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
                 >
-                  <Heart
-                    size={19}
-                    className="text-rose-500"
-                  />
+                  <Heart size={19} className="text-rose-500" />
 
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-bold text-slate-800">
@@ -606,25 +521,17 @@ const Navbar = () => {
 
                 <Link
                   to="/orders"
-                  onClick={
-                    handleNavClick
-                  }
+                  onClick={handleNavClick}
                   className="flex min-h-[76px] flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
                 >
-                  <Package
-                    size={19}
-                    className="text-[#635BFF]"
-                  />
+                  <Package size={19} className="text-[#635BFF]" />
 
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-bold text-slate-800">
                       My Orders
                     </span>
 
-                    <ArrowRight
-                      size={15}
-                      className="text-slate-400"
-                    />
+                    <ArrowRight size={15} className="text-slate-400" />
                   </div>
                 </Link>
               </div>
@@ -640,9 +547,7 @@ const Navbar = () => {
                       </div>
 
                       <div>
-                        <div className="font-bold">
-                          Welcome back
-                        </div>
+                        <div className="font-bold">Welcome back</div>
 
                         <div className="text-xs text-slate-400">
                           Manage your ShopTech account
@@ -652,9 +557,7 @@ const Navbar = () => {
 
                     <Link
                       to="/profile"
-                      onClick={
-                        handleNavClick
-                      }
+                      onClick={handleNavClick}
                       className="flex min-h-11 items-center justify-center rounded-xl bg-white text-sm font-bold text-slate-950"
                     >
                       Open profile
@@ -676,9 +579,7 @@ const Navbar = () => {
                     <div className="grid grid-cols-2 gap-2">
                       <Link
                         to="/login"
-                        onClick={
-                          handleNavClick
-                        }
+                        onClick={handleNavClick}
                         className="flex min-h-11 items-center justify-center rounded-xl bg-white text-sm font-bold text-slate-950"
                       >
                         Login
@@ -686,9 +587,7 @@ const Navbar = () => {
 
                       <Link
                         to="/register"
-                        onClick={
-                          handleNavClick
-                        }
+                        onClick={handleNavClick}
                         className="flex min-h-11 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-sm font-bold text-white"
                       >
                         Register
