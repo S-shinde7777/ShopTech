@@ -1,9 +1,26 @@
+import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import categories from "../../data/categories";
+import { fetchCategories, normalizeCategory } from "../../utils/backendAdapter";
 import SectionHeader from "../common/SectionHeader";
 
 const CategoryStrip = () => {
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    const loadCategories = async () => {
+      try {
+        const data = await fetchCategories();
+        setCategories(data.map((category, index) => normalizeCategory(category, index)));
+      } catch (error) {
+        console.error("Failed to load categories:", error);
+        setCategories([]);
+      }
+    };
+
+    loadCategories();
+  }, []);
+
   return (
     <section className="st-container st-section">
       <SectionHeader

@@ -1,6 +1,7 @@
+import { useEffect, useState } from "react";
 import { ArrowRight, Flame } from "lucide-react";
 import { Link } from "react-router-dom";
-import products from "../../data/products";
+import { fetchProducts, normalizeProduct } from "../../utils/backendAdapter";
 import ProductCard from "../product/ProductCard";
 import SectionHeader from "../common/SectionHeader";
 
@@ -9,6 +10,22 @@ const TrendingProducts = ({
   onToggleWishlist,
   wishlistIds = [],
 }) => {
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        const data = await fetchProducts();
+        setProducts(data.map((product, index) => normalizeProduct(product, index)));
+      } catch (error) {
+        console.error("Failed to load trending products:", error);
+        setProducts([]);
+      }
+    };
+
+    loadProducts();
+  }, []);
+
   const trendingProducts = products
     .filter((product) => product.isTrending)
     .slice(0, 8);

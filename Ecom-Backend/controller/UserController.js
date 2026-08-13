@@ -61,11 +61,13 @@ exports.loginUser = async (req, res) => {
             token,
             data: {
                 id: user._id,
-
                 email: user.email,
-
+                FirstName: user.FirstName,
+                LastName: user.LastName,
+                PhoneNo: user.PhoneNo,
+                address: user.address,
             }
-        });;
+        });
     } catch (err) {
         res.status(500).json({ success: false, message: 'Server Error', error: err.message });
     }

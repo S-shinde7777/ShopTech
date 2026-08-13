@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 import {
   ArrowRight,
   Check,
@@ -124,33 +125,28 @@ const Register = () => {
       return;
     }
 
-    /*
-      BACKEND INTEGRATION LATER:
-
-      const response = await axios.post(
-        "http://localhost:5000/api/user/register",
-        {
-          firstName: formData.firstName,
-          lastName: formData.lastName,
-          email: formData.email,
-          phone: formData.phone,
-          password: formData.password,
-        }
-      );
-
-      Then redirect to login.
-    */
-
     setLoading(true);
     setError("");
 
-    await new Promise((resolve) =>
-      setTimeout(resolve, 800)
-    );
+    try {
+      await axios.post("http://localhost:5000/api/user/register", {
+        FirstName: formData.firstName,
+        LastName: formData.lastName,
+        email: formData.email,
+        PhoneNo: formData.phone,
+        password: formData.password,
+        address: "",
+      });
 
-    setLoading(false);
-
-    navigate("/login");
+      setLoading(false);
+      navigate("/login");
+    } catch (registerError) {
+      setLoading(false);
+      const message =
+        registerError?.response?.data?.message ||
+        "Registration failed. Please try again.";
+      setError(message);
+    }
   };
 
   return (

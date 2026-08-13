@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -6,12 +6,33 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import categories from "../data/categories";
-import products from "../data/products";
+import { fetchCategories, fetchProducts, normalizeCategory, normalizeProduct } from "../utils/backendAdapter";
 import SectionHeader from "../component/common/SectionHeader";
 
 const Categories = () => {
   const [search, setSearch] = useState("");
+  const [categories, setCategories] = useState([]);
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const [categoryData, productData] = await Promise.all([
+          fetchCategories(),
+          fetchProducts(),
+        ]);
+
+        setCategories(categoryData.map((category, index) => normalizeCategory(category, index)));
+        setProducts(productData.map((product, index) => normalizeProduct(product, index)));
+      } catch (error) {
+        console.error("Failed to load category data:", error);
+        setCategories([]);
+        setProducts([]);
+      }
+    };
+
+    loadData();
+  }, []);
 
   /* =========================================================
      CATEGORY DATA WITH REAL MOCK PRODUCT COUNTS
@@ -21,7 +42,7 @@ const Categories = () => {
     return categories.map((category) => {
       const categoryProducts = products.filter(
         (product) =>
-          product.CategoriesId === category.id
+          String(product.CategoriesId) === String(category.id)
       );
 
       const productCount =
@@ -38,7 +59,7 @@ const Categories = () => {
         featuredProduct,
       };
     });
-  }, []);
+  }, [categories, products]);
 
   /* =========================================================
      SEARCH

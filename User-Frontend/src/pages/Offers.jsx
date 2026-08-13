@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -9,8 +9,7 @@ import {
   Zap,
 } from "lucide-react";
 
-import products from "../data/products";
-import { promoBanners } from "../data/banners";
+import { fetchBanners, fetchProducts, normalizeBanner, normalizeProduct } from "../utils/backendAdapter";
 
 import ProductGrid from "../component/product/ProductGrid";
 import SectionHeader from "../component/common/SectionHeader";
@@ -20,11 +19,33 @@ import { useWishlist } from "../context/WishlistContext";
 
 const Offers = () => {
   const { addToCart } = useCart();
+  const [products, setProducts] = useState([]);
+  const [promoBanners, setPromoBanners] = useState([]);
 
   const {
     wishlistIds,
     toggleWishlist,
   } = useWishlist();
+
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const [productData, bannerData] = await Promise.all([
+          fetchProducts(),
+          fetchBanners(),
+        ]);
+
+        setProducts(productData.map((product, index) => normalizeProduct(product, index)));
+        setPromoBanners(bannerData.map((banner, index) => normalizeBanner(banner, index)).filter((banner) => banner.type === "promo"));
+      } catch (error) {
+        console.error("Failed to load offers data:", error);
+        setProducts([]);
+        setPromoBanners([]);
+      }
+    };
+
+    loadData();
+  }, []);
 
   /* =========================================================
      OFFER PRODUCTS
@@ -42,7 +63,7 @@ const Offers = () => {
           Number(b.discount || 0) -
           Number(a.discount || 0)
       );
-  }, []);
+  }, [products]);
 
   /* =========================================================
      OFFER STATISTICS

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 import {
   ArrowRight,
   Eye,
@@ -10,6 +11,9 @@ import {
   ShoppingBag,
   Sparkles,
 } from "lucide-react";
+
+import { saveAuthState } from "../utils/auth";
+
 
 const Login = () => {
   const navigate = useNavigate();
@@ -65,30 +69,33 @@ const Login = () => {
       return;
     }
 
-    /*
-      BACKEND INTEGRATION LATER:
-
-      const response = await axios.post(
-        "http://localhost:5000/api/user/login",
-        formData,
-        { withCredentials: true }
-      );
-
-      Then:
-      - store auth/user state
-      - redirect to home/profile
-    */
-
     setLoading(true);
     setError("");
 
-    await new Promise((resolve) =>
-      setTimeout(resolve, 700)
-    );
+    try {
+      const response = await axios.post(
+        "http://localhost:5000/api/user/login",
+        {
+          email: formData.email,
+          password: formData.password,
+        },
+        { withCredentials: true }
+      );
 
-    setLoading(false);
+      const userData = response?.data?.data || response?.data?.user || {};
+      const token = response?.data?.token || "";
 
-    navigate("/");
+      saveAuthState(userData, token);
+
+      setLoading(false);
+      navigate("/");
+    } catch (loginError) {
+      setLoading(false);
+      const message =
+        loginError?.response?.data?.message ||
+        "Login failed. Please try again.";
+      setError(message);
+    }
   };
 
   return (

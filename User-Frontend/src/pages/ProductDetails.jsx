@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -13,7 +13,7 @@ import {
   XCircle,
 } from "lucide-react";
 
-import products from "../data/products";
+import { fetchProducts, normalizeProduct } from "../utils/backendAdapter";
 
 import ProductGallery from "../component/product/ProductGallery";
 import ProductGrid from "../component/product/ProductGrid";
@@ -31,6 +31,8 @@ const ProductDetails = () => {
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] =
     useState("description");
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const { addToCart } = useCart();
 
@@ -39,8 +41,25 @@ const ProductDetails = () => {
     toggleWishlist,
   } = useWishlist();
 
+  useEffect(() => {
+    const loadProductData = async () => {
+      try {
+        setLoading(true);
+        const data = await fetchProducts();
+        setProducts(data.map((product, index) => normalizeProduct(product, index)));
+      } catch (error) {
+        console.error("Failed to load product details:", error);
+        setProducts([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadProductData();
+  }, []);
+
   const product = products.find(
-    (item) => item.id === id
+    (item) => String(item.id) === String(id)
   );
 
   /* =========================================================
@@ -62,6 +81,16 @@ const ProductDetails = () => {
   /* =========================================================
      PRODUCT NOT FOUND
   ========================================================= */
+
+  if (loading) {
+    return (
+      <div className="st-container py-10 md:py-16">
+        <div className="rounded-[26px] border border-slate-200 bg-white p-10 text-center text-slate-500">
+          Loading product...
+        </div>
+      </div>
+    );
+  }
 
   if (!product) {
     return (

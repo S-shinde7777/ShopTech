@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   Bell,
@@ -20,26 +20,48 @@ import {
 
 import { useWishlist } from "../context/WishlistContext";
 import { useCart } from "../context/CartContext";
+import {
+  buildProfileFromUser,
+  clearAuthState,
+  getAuthState,
+  getDisplayName,
+  getInitials,
+} from "../utils/auth";
 
 const Profile = () => {
+  const navigate = useNavigate();
   const { totalWishlistItems } = useWishlist();
   const { totalItems } = useCart();
 
   const [editing, setEditing] = useState(false);
+  const [authState, setAuthState] = useState(getAuthState());
 
-  const [profile, setProfile] = useState({
-    firstName: "Sagar",
-    lastName: "Shinde",
-    email: "sagar@example.com",
-    phone: "9876543210",
-    address: "Pune, Maharashtra",
-    pincode: "411001",
+  const [profile, setProfile] = useState(() => {
+    const { user } = getAuthState();
+    return buildProfileFromUser(user || {});
   });
 
   const [notifications, setNotifications] =
     useState(true);
 
   const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    const handleAuthUpdate = () => {
+      const nextState = getAuthState();
+      setAuthState(nextState);
+      setProfile(buildProfileFromUser(nextState.user || {}));
+    };
+
+    window.addEventListener("auth:updated", handleAuthUpdate);
+    return () => window.removeEventListener("auth:updated", handleAuthUpdate);
+  }, []);
+
+  useEffect(() => {
+    if (!authState.isLoggedIn) {
+      navigate("/login");
+    }
+  }, [authState.isLoggedIn, navigate]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -61,6 +83,9 @@ const Profile = () => {
       PUT /api/user/profile
     */
   };
+
+  const fullName = getDisplayName(authState.user || profile);
+  const initials = getInitials(authState.user || profile);
 
   return (
     <div className="st-container pb-20 pt-5 sm:pt-8">
@@ -100,8 +125,7 @@ const Profile = () => {
             {/* Avatar */}
 
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[20px] bg-white/10 font-display text-xl font-bold text-white ring-1 ring-white/10 sm:h-20 sm:w-20 sm:text-2xl">
-              {profile.firstName.charAt(0)}
-              {profile.lastName.charAt(0)}
+              {initials || "U"}
             </div>
 
             <div className="min-w-0">
@@ -110,8 +134,7 @@ const Profile = () => {
               </div>
 
               <h2 className="mt-1 truncate font-display text-2xl font-bold tracking-[-0.04em] sm:text-3xl">
-                {profile.firstName}{" "}
-                {profile.lastName}
+                {fullName || "User"}
               </h2>
 
               <div className="mt-1 flex items-center gap-2 text-xs text-slate-400">
@@ -393,11 +416,9 @@ const Profile = () => {
         <button
           type="button"
           onClick={() => {
-            /*
-              Later:
-              clear auth token / cookie state
-              navigate("/login")
-            */
+            clearAuthState();
+            setAuthState(getAuthState());
+            navigate("/login");
           }}
           className="flex min-h-10 items-center gap-2 rounded-xl px-4 text-xs font-bold text-rose-500 transition hover:bg-rose-50"
         >

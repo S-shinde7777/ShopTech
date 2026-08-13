@@ -1,11 +1,29 @@
+import { useEffect, useState } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
-import { promoBanners } from "../../data/banners";
+import { fetchBanners, normalizeBanner } from "../../utils/backendAdapter";
 
 const PromoBanner = ({
   bannerIndex = 0,
 }) => {
-  const banner = promoBanners[bannerIndex] || promoBanners[0];
+  const [banners, setBanners] = useState([]);
+
+  useEffect(() => {
+    const loadBanners = async () => {
+      try {
+        const data = await fetchBanners();
+        const normalized = data.map((banner, index) => normalizeBanner(banner, index));
+        setBanners(normalized.filter((banner) => banner.type === "promo"));
+      } catch (error) {
+        console.error("Failed to load promo banners:", error);
+        setBanners([]);
+      }
+    };
+
+    loadBanners();
+  }, []);
+
+  const banner = banners[bannerIndex] || banners[0];
 
   if (!banner) return null;
 

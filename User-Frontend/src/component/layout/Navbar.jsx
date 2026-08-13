@@ -17,6 +17,12 @@ import {
 
 import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
+import {
+  clearAuthState,
+  getAuthState,
+  getDisplayName,
+  getInitials,
+} from "../../utils/auth";
 
 const Navbar = () => {
   const navigate = useNavigate();
@@ -27,6 +33,7 @@ const Navbar = () => {
   const [search, setSearch] = useState("");
 
   const profileRef = useRef(null);
+  const [authState, setAuthState] = useState(getAuthState());
 
   /* =========================================================
      REAL CONTEXT DATA
@@ -36,11 +43,9 @@ const Navbar = () => {
 
   const { totalWishlistItems } = useWishlist();
 
-  /*
-    Temporary auth state.
-    Later this will come from AuthContext.
-  */
-  const isLoggedIn = false;
+  const { isLoggedIn, user } = authState;
+  const displayName = getDisplayName(user || {});
+  const initials = getInitials(user || {});
 
   const cartCount = totalItems;
   const wishlistCount = totalWishlistItems;
@@ -56,10 +61,16 @@ const Navbar = () => {
       }
     };
 
+    const handleAuthUpdate = () => {
+      setAuthState(getAuthState());
+    };
+
     document.addEventListener("mousedown", handleOutsideClick);
+    window.addEventListener("auth:updated", handleAuthUpdate);
 
     return () => {
       document.removeEventListener("mousedown", handleOutsideClick);
+      window.removeEventListener("auth:updated", handleAuthUpdate);
     };
   }, []);
 
@@ -101,6 +112,13 @@ const Navbar = () => {
     setMenuOpen(false);
     setProfileOpen(false);
     setSearchOpen(false);
+  };
+
+  const handleLogout = () => {
+    clearAuthState();
+    setAuthState(getAuthState());
+    setProfileOpen(false);
+    navigate("/login");
   };
 
   const navLinks = [
@@ -319,12 +337,12 @@ const Navbar = () => {
                         <div className="border-b border-slate-100 bg-slate-50/70 p-4">
                           <div className="flex items-center gap-3">
                             <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#eeedff] font-display font-bold text-[#635BFF]">
-                              S
+                              {initials}
                             </div>
 
                             <div>
                               <div className="text-sm font-bold text-slate-950">
-                                Sagar
+                                {displayName || "User"}
                               </div>
 
                               <div className="text-xs text-slate-400">
@@ -364,7 +382,7 @@ const Navbar = () => {
 
                           <button
                             type="button"
-                            onClick={() => setProfileOpen(false)}
+                            onClick={handleLogout}
                             className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-rose-600 hover:bg-rose-50"
                           >
                             <LogOut size={17} />

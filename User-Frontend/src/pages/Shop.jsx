@@ -10,8 +10,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 
-import products from "../data/products";
-import categories from "../data/categories";
+import { fetchCategories, fetchProducts, normalizeCategory, normalizeProduct } from "../utils/backendAdapter";
 
 import ProductGrid from "../component/product/ProductGrid";
 import Rating from "../component/common/Rating";
@@ -46,6 +45,9 @@ const Shop = () => {
   const [search, setSearch] = useState(initialSearch);
   const [selectedCategory, setSelectedCategory] =
     useState(initialCategory);
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const [maxPrice, setMaxPrice] = useState(50000);
 
@@ -64,6 +66,29 @@ const Shop = () => {
     setSelectedCategory(initialCategory);
   }, [initialSearch, initialCategory]);
 
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        setLoading(true);
+        const [productData, categoryData] = await Promise.all([
+          fetchProducts(),
+          fetchCategories(),
+        ]);
+
+        setProducts(productData.map((product, index) => normalizeProduct(product, index)));
+        setCategories(categoryData.map((category, index) => normalizeCategory(category, index)));
+      } catch (error) {
+        console.error("Failed to load shop data:", error);
+        setProducts([]);
+        setCategories([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadData();
+  }, []);
+
   /* =========================================================
      CATEGORY OPTIONS
   ========================================================= */
@@ -80,11 +105,11 @@ const Shop = () => {
         name: category.name,
         productCount: products.filter(
           (product) =>
-            product.CategoriesId === category.id
+            String(product.CategoriesId) === String(category.id)
         ).length,
       })),
     ];
-  }, []);
+  }, [categories, products]);
 
   /* =========================================================
      FILTER PRODUCTS
@@ -184,6 +209,7 @@ const Shop = () => {
     maxPrice,
     minRating,
     sortBy,
+    products,
   ]);
 
   /* =========================================================
@@ -669,6 +695,7 @@ const Shop = () => {
 
           <ProductGrid
             products={filteredProducts}
+            loading={loading}
             onAddToCart={addToCart}
             onToggleWishlist={toggleWishlist}
             wishlistIds={wishlistIds}
@@ -713,6 +740,7 @@ const Shop = () => {
 
         <ProductGrid
           products={filteredProducts}
+          loading={loading}
           onAddToCart={addToCart}
           onToggleWishlist={toggleWishlist}
           wishlistIds={wishlistIds}

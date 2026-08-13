@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Clock3, ArrowRight, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
-import products from "../../data/products";
+import { fetchProducts, normalizeProduct } from "../../utils/backendAdapter";
 import ProductCard from "../product/ProductCard";
 
 const FlashSale = ({
@@ -52,11 +52,27 @@ const FlashSale = ({
     };
   }, [remainingSeconds]);
 
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        const data = await fetchProducts();
+        setProducts(data.map((product, index) => normalizeProduct(product, index)));
+      } catch (error) {
+        console.error("Failed to load products:", error);
+        setProducts([]);
+      }
+    };
+
+    loadProducts();
+  }, []);
+
   const saleProducts = products
     .filter(
       (product) =>
-        product.discount >= 15 &&
-        product.stock > 0
+        Number(product.discount || 0) >= 15 &&
+        Number(product.stock || 0) > 0
     )
     .slice(0, 6);
 

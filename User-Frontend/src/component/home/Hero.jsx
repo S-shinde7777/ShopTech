@@ -6,12 +6,26 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { heroBanners } from "../../data/banners";
+import { fetchBanners, normalizeBanner } from "../../utils/backendAdapter";
 
 const Hero = () => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [banners, setBanners] = useState([]);
 
-  const banners = heroBanners || [];
+  useEffect(() => {
+    const loadBanners = async () => {
+      try {
+        const data = await fetchBanners();
+        const normalized = data.map((banner, index) => normalizeBanner(banner, index));
+        setBanners(normalized.filter((banner) => banner.type === "hero" || banner.type !== "promo"));
+      } catch (error) {
+        console.error("Failed to load banners:", error);
+        setBanners([]);
+      }
+    };
+
+    loadBanners();
+  }, []);
 
   useEffect(() => {
     if (banners.length <= 1) return;

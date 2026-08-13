@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import products from "../../data/products";
+import { useEffect, useMemo, useState } from "react";
+import { fetchProducts, normalizeProduct } from "../../utils/backendAdapter";
 import ProductGrid from "../product/ProductGrid";
 import SectionHeader from "../common/SectionHeader";
 
@@ -8,11 +8,27 @@ const FeaturedProducts = ({
   onToggleWishlist,
   wishlistIds = [],
 }) => {
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        const data = await fetchProducts();
+        setProducts(data.map((product, index) => normalizeProduct(product, index)));
+      } catch (error) {
+        console.error("Failed to load products:", error);
+        setProducts([]);
+      }
+    };
+
+    loadProducts();
+  }, []);
+
   const featuredProducts = useMemo(() => {
     return products
       .filter((product) => product.isFeatured)
       .slice(0, 10);
-  }, []);
+  }, [products]);
 
   return (
     <section className="st-container st-section">
