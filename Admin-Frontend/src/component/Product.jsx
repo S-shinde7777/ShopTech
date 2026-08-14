@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 
 const Product = () => {
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
 
   const [isOpen, setIsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -13,10 +14,25 @@ const Product = () => {
     productImage: "",
     CategoriesId: "",
     productPrice: "",
-    productDescription:""
+    productDescription: "",
   });
 
   const API_BASE_URL = "http://localhost:5000/api/products";
+  const CATEGORY_BASE_URL = "http://localhost:5000/api/categories";
+
+  const fetchCategories = async () => {
+    try {
+      const response = await fetch(`${CATEGORY_BASE_URL}/get`, {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+      });
+      const data = await response.json();
+      setCategories(Array.isArray(data?.categories) ? data.categories : []);
+    } catch (error) {
+      console.error("Error fetching categories:", error);
+      setCategories([]);
+    }
+  };
 
   const fetchProducts = async () => {
     try {
@@ -38,13 +54,21 @@ const Product = () => {
   };
 
   useEffect(() => {
+    fetchCategories();
     fetchProducts();
   }, []);
 
   // Handle Add Click
   const handleAddClick = () => {
     setIsEditing(false);
-    setFormData({ productName: "", CategoriesId: "", productPrice: "",productImage:"" ,productDescription:""});
+    setFormData({
+      id: null,
+      productName: "",
+      CategoriesId: "",
+      productPrice: "",
+      productImage: "",
+      productDescription: "",
+    });
     setIsOpen(true);
   };
 
@@ -64,32 +88,41 @@ const Product = () => {
   };
 
   const handleSave = async () => {
+    if (!formData.productName.trim() || !formData.CategoriesId || !formData.productImage.trim() || !formData.productDescription.trim()) {
+      alert("Please fill in all product fields and select a category.");
+      return;
+    }
+
+    const numericPrice = Number(formData.productPrice);
+    if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
+      alert("Please enter a valid product price.");
+      return;
+    }
+
     const payload = {
       productName: formData.productName,
-      CategoriesId:formData.CategoriesId,
+      CategoriesId: formData.CategoriesId,
       productImage: formData.productImage,
       productDescription: formData.productDescription,
-      productPrice:formData.productPrice
+      productPrice: numericPrice,
     };
 
     try {
       if (isEditing) {
-        // UPDATE API
         await fetch(`${API_BASE_URL}/update/${formData.id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
         });
       } else {
-        // ADD API (Using POST as standard for creating resources)
         await fetch(`${API_BASE_URL}/add`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
         });
       }
       setIsOpen(false);
-      fetchProducts(); // Refresh list after save
+      fetchProducts();
     } catch (error) {
       console.error("Error saving product:", error);
     }
@@ -270,15 +303,20 @@ const Product = () => {
                   <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
                     Category
                   </label>
-                  <input
-                    type="text"
-                    value={formData.categoryName}
+                  <select
+                    value={formData.CategoriesId}
                     onChange={(e) =>
-                      setFormData({ ...formData, categoryName: e.target.value })
+                      setFormData({ ...formData, CategoriesId: e.target.value })
                     }
                     className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
-                    placeholder="e.g. Laptops"
-                  />
+                  >
+                    <option value="">Select a category</option>
+                    {categories.map((category) => (
+                      <option key={category._id} value={category._id}>
+                        {category.CategoriesName}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
